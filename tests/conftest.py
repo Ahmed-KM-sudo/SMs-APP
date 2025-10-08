@@ -4,6 +4,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
+from app.db.models import Agent
+from app.core.security import get_password_hash
 
 # Set environment variables for testing BEFORE loading the app
 os.environ['DATABASE_URL'] = "sqlite:///:memory:"
@@ -64,7 +66,20 @@ def admin_auth_headers(client: TestClient, db_session: Session):
     """
     Create an admin user for the test module and return auth headers.
     """
-    admin_user = user_service.create_user(
+    # Create a 'root' admin user directly in the DB for other users creation
+    root_admin = Agent(
+        nom_agent="Root Admin",
+        identifiant="root_admin",
+        mot_de_passe=get_password_hash("rootpassword"),
+        role="admin",
+        is_active=True
+    )
+    db_session.add(root_admin)
+    db_session.commit()
+    db_session.refresh(root_admin)
+
+    # Now create the test admin user using the service, authorized by the root admin
+    user_service.create_user(
         db_session,
         user_schema.UserCreate(
             nom_agent="Admin Test User",
@@ -73,6 +88,7 @@ def admin_auth_headers(client: TestClient, db_session: Session):
             password="adminpassword",
             is_active=True,
         ),
+        current_admin=root_admin
     )
 
     response = client.post(

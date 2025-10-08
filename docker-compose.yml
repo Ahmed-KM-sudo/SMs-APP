@@ -7,11 +7,8 @@ services:
       - "8000:8000"
     volumes:
       - .:/app
-    environment:
-      - DATABASE_URL=postgresql://user:password@db:5432/sms_campaign_db
-      - CELERY_BROKER_URL=redis://redis:6379/0
-      - CELERY_RESULT_BACKEND=redis://redis:6379/0
-      # Add other necessary environment variables here
+    env_file:
+      - .env
     depends_on:
       - db
       - redis
@@ -38,10 +35,8 @@ services:
     command: celery -A app.core.celery_app.celery_app worker --loglevel=info
     volumes:
       - .:/app
-    environment:
-      - DATABASE_URL=postgresql://user:password@db:5432/sms_campaign_db
-      - CELERY_BROKER_URL=redis://redis:6379/0
-      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    env_file:
+      - .env
     depends_on:
       - db
       - redis

@@ -1,6 +1,6 @@
 from unittest.mock import patch, MagicMock
 from sqlalchemy.orm import Session
-from app.tasks.sms_tasks import process_sms_queue, send_scheduled_campaigns
+from app.tasks.sms_tasks import process_sms_batch, send_scheduled_campaigns
 from app.db.models import Campaign, Contact, MailingList, SMSQueue, Message
 from datetime import datetime, timedelta, timezone
 
@@ -32,7 +32,7 @@ def test_send_scheduled_campaigns(MockSessionLocal, MockExecutionService, db_ses
 
 @patch("app.tasks.sms_tasks.SessionLocal")
 @patch("app.tasks.sms_tasks.TwilioProvider")
-def test_process_sms_queue_success(MockTwilioProvider, MockSessionLocal, db_session: Session):
+def test_process_sms_batch_success(MockTwilioProvider, MockSessionLocal, db_session: Session):
     # --- Setup ---
     MockSessionLocal.return_value = db_session
     mock_provider_instance = MockTwilioProvider.return_value
@@ -52,7 +52,7 @@ def test_process_sms_queue_success(MockTwilioProvider, MockSessionLocal, db_sess
     queue_item_id = queue_item.id
 
     # --- Execute ---
-    process_sms_queue()
+    process_sms_batch()
 
     # --- Assert ---
     processed_item = db_session.get(SMSQueue, queue_item_id)
@@ -67,7 +67,7 @@ def test_process_sms_queue_success(MockTwilioProvider, MockSessionLocal, db_sess
 
 @patch("app.tasks.sms_tasks.SessionLocal")
 @patch("app.tasks.sms_tasks.TwilioProvider")
-def test_process_sms_queue_failure_and_retry(MockTwilioProvider, MockSessionLocal, db_session: Session):
+def test_process_sms_batch_failure_and_retry(MockTwilioProvider, MockSessionLocal, db_session: Session):
     # --- Setup ---
     MockSessionLocal.return_value = db_session
     from app.services.sms_providers.twilio_provider import TwilioApiError
@@ -87,7 +87,7 @@ def test_process_sms_queue_failure_and_retry(MockTwilioProvider, MockSessionLoca
     queue_item_id = queue_item.id
 
     # --- Execute ---
-    process_sms_queue()
+    process_sms_batch()
 
     # --- Assert ---
     processed_item = db_session.get(SMSQueue, queue_item_id)
@@ -99,7 +99,7 @@ def test_process_sms_queue_failure_and_retry(MockTwilioProvider, MockSessionLoca
 @patch("app.tasks.sms_tasks.settings")
 @patch("app.tasks.sms_tasks.SessionLocal")
 @patch("app.tasks.sms_tasks.TwilioProvider")
-def test_process_sms_queue_respects_rate_limit(MockTwilioProvider, MockSessionLocal, mock_settings, db_session: Session):
+def test_process_sms_batch_respects_rate_limit(MockTwilioProvider, MockSessionLocal, mock_settings, db_session: Session):
     # --- Setup ---
     # Configure the rate limit via the mocked settings
     mock_settings.SMS_RATE_LIMIT = "5"
@@ -124,7 +124,7 @@ def test_process_sms_queue_respects_rate_limit(MockTwilioProvider, MockSessionLo
     db_session.commit()
 
     # --- Execute ---
-    process_sms_queue()
+    process_sms_batch()
 
     # --- Assert ---
     # Verify that send_sms was called exactly 5 times, respecting the rate limit
