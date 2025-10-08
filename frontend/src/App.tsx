@@ -8,6 +8,8 @@ import ContactsPage from './pages/ContactsPage';
 import TemplatesPage from './pages/TemplatesPage';
 import AdminPage from './pages/AdminPage';
 import AnalyticsPage from './pages/AnalyticsPage';
+import MessageLogsPage from './pages/MessageLogsPage';
+import SmsQueuePage from './pages/SmsQueuePage';
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import { Toaster } from 'react-hot-toast';
@@ -69,12 +71,32 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/messages"
+            element={
+              <ProtectedRoute>
+                <Layout>
+                  <MessageLogsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
            <Route
             path="/analytics"
             element={
               <ProtectedRoute>
                 <Layout>
                   <AnalyticsPage />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+           <Route
+            path="/sms-queue"
+            element={
+              <ProtectedRoute>
+                <Layout>
+                  <SmsQueuePage />
                 </Layout>
               </ProtectedRoute>
             }
