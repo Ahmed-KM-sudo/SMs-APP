@@ -1,5 +1,7 @@
 from app.core.celery_app import celery_app
 from celery.result import AsyncResult
+from sqlalchemy.orm import Session
+from app.db.models import SMSQueue
 
 class QueueService:
     @staticmethod
@@ -50,3 +52,10 @@ class QueueService:
             "status": result.status,
             "info": result.info, # Custom state information
         }
+
+    @staticmethod
+    def get_sms_queue(db: Session):
+        """
+        Retrieves all items currently in the SMS queue.
+        """
+        return db.query(SMSQueue).all()

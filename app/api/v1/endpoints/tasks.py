@@ -1,7 +1,11 @@
 from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+from typing import List
 from app.services.queue_service import QueueService
 from app.core.security import get_current_active_admin
 from app.db.models import Agent
+from app.api.v1.schemas import task as task_schema
+from app.db.session import get_db
 
 router = APIRouter()
 
@@ -34,3 +38,12 @@ def get_task_progress(task_id: str, current_user: Agent = Depends(get_current_ac
     """
     progress = QueueService.get_job_progress(task_id)
     return progress
+
+@router.get("/sms-queue", response_model=List[task_schema.SMSQueueItem], summary="Get all items in the SMS queue")
+def get_sms_queue(db: Session = Depends(get_db), current_user: Agent = Depends(get_current_active_admin)):
+    """
+    Retrieves all items currently in the SMS queue.
+    Requires admin privileges.
+    """
+    queue_items = QueueService.get_sms_queue(db)
+    return queue_items

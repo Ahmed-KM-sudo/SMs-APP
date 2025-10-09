@@ -3,9 +3,23 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.schemas import user as user_schema
 from app.services import user_service
+from app.db.models import Agent
+from app.core.security import get_password_hash
 
 def test_login(client: TestClient, db_session: Session):
-    # Create a test user in the test database
+    # Create a 'root' admin user directly in the DB to authorize user creation
+    root_admin = Agent(
+        nom_agent="Root Admin",
+        identifiant="root_admin_auth",
+        mot_de_passe=get_password_hash("rootpassword"),
+        role="admin",
+        is_active=True
+    )
+    db_session.add(root_admin)
+    db_session.commit()
+    db_session.refresh(root_admin)
+
+    # Create a test user in the test database, authorized by the root admin
     password = "testpassword"
     user_service.create_user(
         db_session,
@@ -16,6 +30,7 @@ def test_login(client: TestClient, db_session: Session):
             password=password,
             is_active=True,
         ),
+        current_admin=root_admin
     )
 
     # Test successful login
