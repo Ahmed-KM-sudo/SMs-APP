@@ -17,3 +17,15 @@ export const getSmsQueue = async (): Promise<SMSQueueItem[]> => {
   const response = await api.get<SMSQueueItem[]>('/tasks/sms-queue');
   return response.data;
 };
+
+export interface TaskStatus {
+  active: number;
+  pending: number;
+  scheduled: number;
+  total_processed: number;
+}
+
+export const getTaskStatus = async (): Promise<TaskStatus> => {
+  const response = await api.get<TaskStatus>('/tasks/status');
+  return response.data;
+};
