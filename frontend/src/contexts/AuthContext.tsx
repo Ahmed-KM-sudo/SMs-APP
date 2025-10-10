@@ -50,20 +50,29 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const login = async (credentials: LoginCredentials) => {
     try {
+      // 1. Get the token
       const response = await api.post('/auth/login', {
         identifiant: credentials.identifier,
         password: credentials.password,
       });
-
       const { access_token } = response.data;
       localStorage.setItem('authToken', access_token);
 
-      // The useEffect will now run because setToken updates the token state.
-      // It will then call /users/me to fetch the user data.
+      // 2. Immediately fetch user data. The interceptor adds the token.
+      const userResponse = await api.get<User>('/users/me');
+
+      // 3. Set state together to ensure consistency
+      setUser(userResponse.data);
       setToken(access_token);
+
       toast.success('Logged in successfully!');
 
     } catch (error: any) {
+      // Clean up on failure to prevent inconsistent state
+      localStorage.removeItem('authToken');
+      setToken(null);
+      setUser(null);
+
       console.error('Login failed', error);
       const errorMessage = error.response?.data?.detail || 'Login failed. Please check your credentials.';
       toast.error(errorMessage);
