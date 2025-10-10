@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api/v1', // Assuming the backend runs on port 8000
+  baseURL: 'http://localhost:8000', // The backend is at the root
 });
 
 // Request interceptor to add the JWT token to the headers
